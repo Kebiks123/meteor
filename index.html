@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dobranoc :3</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; overflow-x: hidden; text-align: center; color: #fff;
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    background: linear-gradient(135deg, #667eea, #764ba2, #f093fb, #00f2fe, #667eea);
+    background-size: 400% 400%; animation: tlo 12s ease infinite;
+  }
+  @keyframes tlo { 50% { background-position: 100% 100%; } }
+  h1 {
+    margin: 0; padding: 50px 16px 10px; font-size: clamp(40px, 10vw, 110px); line-height: 1.1;
+    background: linear-gradient(90deg, #ff0, #0ff, #f0f, #ff0); background-size: 200%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: napis 4s linear infinite;
+  }
+  @keyframes napis { to { background-position: 200%; } }
+  .gify { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; padding: 30px 16px 90px; }
+  .gify img {
+    height: 420px; max-width: 90vw; object-fit: contain; border: 8px ridge gold; border-radius: 30px;
+    box-shadow: 0 0 50px #f0f; animation: buja 2s ease-in-out infinite alternate;
+  }
+  .gify img + img { animation-direction: alternate-reverse; }
+  @keyframes buja { from { transform: rotate(-6deg); } to { transform: rotate(6deg) scale(1.05); } }
+  marquee { position: fixed; left: 0; bottom: 0; width: 100%; padding: 10px; background: #000; color: #0f0; font-size: 22px; }
+
+  #popup {
+    position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+    width: 100%; padding: 16px; border: 0; background: rgba(0, 0, 0, .65); cursor: pointer;
+  }
+  #popup[hidden] { display: none; }
+  #popup img {
+    max-width: min(100%, 960px); max-height: 85vh; border-radius: 20px; box-shadow: 0 0 90px #f0f;
+    animation: wyskok .9s cubic-bezier(.2, 1.8, .4, 1);
+  }
+  @keyframes wyskok { from { transform: scale(0) rotate(-720deg); } }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
+</style>
+</head>
+<body>
+  <h1>dobranoc :3</h1>
+
+  <div class="gify">
+    <img src="2.gif" alt="Tańczący kaktus">
+    <!-- Wrzuć trzeciego gifa do tego folderu jako 3.gif, a sam się pojawi -->
+    <img src="3.gif" alt="Trzeci gif" onerror="this.remove()">
+  </div>
+
+  <marquee scrollamount="12">dobranoc :3</marquee>
+
+  <!-- Obrazek wyskakuje na wejściu, kliknięcie gdziekolwiek go zamyka -->
+  <button id="popup" type="button" aria-label="Zamknij obrazek" onclick="this.hidden = true">
+    <img src="1.png" alt="Screen z Discorda: dobranoc :3">
+  </button>
+</body>
+</html>
