@@ -2,116 +2,31 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>dobranoc :3</title>
-<style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; overflow-x: hidden; text-align: center; color: #fff;
-    font-family: "Comic Sans MS", "Comic Sans", cursive;
-    background: linear-gradient(135deg, #2b1055, #d76d3a, #ffd56b, #c2477f, #2b1055);
-    background-size: 400% 400%; animation: tlo 12s ease infinite;
-  }
-  @keyframes tlo { 50% { background-position: 100% 100%; } }
-  #flaga { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: fill; filter: sepia(.6) contrast(1.1); }
-  h1 {
-    margin: 0; padding: 3vh 16px 0; font-size: clamp(40px, min(10vw, 13vh), 110px); line-height: 1.2;
-    background: linear-gradient(90deg, #ff0, #0ff, #f0f, #ff0); background-size: 200%;
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(3px 3px 0 #000); animation: napis 4s linear infinite;
-  }
-  @keyframes napis { to { background-position: 200%; } }
-  .gify {
-    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-    gap: 3vh 50px; padding: 4vh 16px 80px;
-  }
-  .gify > img {
-    height: min(420px, 50vh); max-width: 90vw; object-fit: contain; border: 8px ridge gold; border-radius: 30px;
-    box-shadow: 0 0 50px #f0f; animation: buja 2s ease-in-out infinite alternate;
-  }
-  .gify > img + img { animation-direction: alternate-reverse; }
-  @keyframes buja { from { transform: rotate(-6deg); } to { transform: rotate(6deg) scale(1.05); } }
-
-  .swiety {
-    display: block; margin-bottom: 1.5vh; font: bold clamp(28px, 4.5vw, 60px)/1.2 "Comic Sans MS", "Comic Sans", cursive;
-    color: gold; text-shadow: 0 0 10px #000, 0 0 30px #f80, 3px 3px 0 #000;
-  }
-  .trojkacik { margin: 0; width: min(520px, 44vw); }
-  .trojkacik img {
-    display: block; width: 100%; border: 8px ridge gold; border-radius: 20px;
-    box-shadow: 0 0 40px #fff, 0 0 100px gold;
-  }
-  marquee { position: fixed; left: 0; bottom: 0; width: 100%; padding: 10px; background: #000; color: #0f0; font-size: 22px; }
-
-  #popup {
-    position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    width: 100%; padding: 16px; border: 0; background: rgba(0, 0, 0, .5); cursor: pointer;
-  }
-  #popup[hidden] { display: none; }
-  #popup img { max-width: 100%; border-radius: 20px; animation: wyskok .9s cubic-bezier(.2, 1.8, .4, 1); }
-  #popup .screen { max-height: 50vh; margin-bottom: 2vh; box-shadow: 0 0 90px #f0f; }
-  #popup .maly { width: min(100%, 52vh); border: 6px ridge gold; box-shadow: 0 0 60px gold; }
-  @keyframes wyskok { from { transform: scale(0) rotate(-720deg); } }
-
-  #dzwiek {
-    position: fixed; top: 12px; right: 12px; z-index: 11; width: 52px; height: 52px; padding: 0;
-    font-size: 26px; border: 4px ridge gold; border-radius: 50%; background: #000; cursor: pointer;
-  }
-
-  @media (max-width: 600px) {
-    .gify > img { height: 38vh; }
-    .trojkacik { width: 75vw; }
-  }
-  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Już niedługo</title>
+<meta name="description" content="Strona internetowa startuje wkrótce.">
+<meta name="theme-color" content="#05061a">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Flaga: Dave Johnston, Wikimedia Commons (free use) -->
-  <img id="flaga" src="https://upload.wikimedia.org/wikipedia/commons/9/90/Animated-Flag-Israel.gif" alt="">
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="bar top"></div>
+<div class="bar bottom"></div>
+<canvas id="pixels" aria-hidden="true"></canvas>
+<p class="start">Kliknij, aby rozpocząć</p>
+<main>
+  <div id="logo" role="img" aria-label="Logo: meteor z niebieskim ogniem"><noscript><img class="fallback" src="assets/logo.png" alt=""></noscript></div>
+  <h1><span class="sr">Już niedługo</span><span id="title" style="display:block" aria-hidden="true"></span></h1>
+  <p class="note">Strona internetowa startuje wkrótce.</p>
+</main>
+<noscript><style>.note{opacity:1}.sr{position:static;width:auto;height:auto;clip-path:none;font-size:44px}</style></noscript>
 
-  <h1>dobranoc :3</h1>
-
-  <div class="gify">
-    <img src="2.gif" alt="Tańczący kaktus">
-    <!-- Wrzuć trzeciego gifa do tego folderu jako 3.gif, a sam się pojawi -->
-    <img src="3.gif" alt="Trzeci gif" onerror="this.remove()">
-    <figure class="trojkacik">
-      <figcaption class="swiety">święty trójkącik</figcaption>
-      <img src="trojkacik.png" alt="Kanał głosowy MAX2: Kacpi67, SheriffAlek, XMikisX_">
-    </figure>
-  </div>
-
-  <marquee scrollamount="12">dobranoc :3</marquee>
-
-  <!-- Obrazki wyskakują na wejściu, kliknięcie gdziekolwiek je zamyka -->
-  <button id="popup" type="button" aria-label="Zamknij obrazki" onclick="this.hidden = true">
-    <img class="screen" src="1.png" alt="Screen z Discorda: dobranoc :3">
-    <span class="swiety">święty trójkącik</span>
-    <img class="maly" src="trojkacik.png" alt="Kanał głosowy MAX2">
-  </button>
-
-  <button id="dzwiek" type="button" aria-label="Włącz lub wyłącz muzykę">🔇</button>
-
-  <!-- Hatikwa, śpiewa Hulda Lashanska, 1920, domena publiczna (Wikimedia Commons).
-       Własne nagranie: wrzuć do tego folderu jako hymn.mp3, ma pierwszeństwo. -->
-  <audio id="hymn" loop preload="auto">
-    <source src="hymn.mp3" type="audio/mpeg">
-    <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/1/19/Hatikvah_%28first_recording%29.ogg/Hatikvah_%28first_recording%29.ogg.mp3" type="audio/mpeg">
-  </audio>
-
-  <script>
-    // ---------- Muzyka ----------
-    // Przeglądarki blokują dźwięk do pierwszego kliknięcia, więc rusza najpóźniej razem z nim
-    const hymn = document.getElementById("hymn"), przycisk = document.getElementById("dzwiek");
-    let ruszylo = false;
-    const graj = () => hymn.play().catch(() => {});
-    hymn.addEventListener("play", () => { ruszylo = true; przycisk.textContent = "🔊"; });
-    hymn.addEventListener("pause", () => { przycisk.textContent = "🔇"; });
-    document.addEventListener("click", e => {
-      if (e.target === przycisk) hymn.paused ? graj() : hymn.pause();
-      else if (!ruszylo) graj();
-    });
-    graj();
-  </script>
+<script src="vendor/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/title.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
