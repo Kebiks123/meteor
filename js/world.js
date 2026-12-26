@@ -95,7 +95,7 @@ window.METEOR_WORLD = (function () {
           if(age>0.&&dist<54.){vec3 h=fract(sin(vec3(dot(aB,vec3(12.9,78.2,37.7)),dot(aB,vec3(39.3,11.1,83.1)),dot(aB,vec3(73.1,52.2,9.1))))*43758.5);
             float an=age*(4.+h.x*9.);vec3 q=position-aB;q.xy=mat2(cos(an),sin(an),-sin(an),cos(an))*q.xy;q.yz=mat2(cos(an),sin(an),-sin(an),cos(an))*q.yz;
             vec3 vel=vec3(c.x/dist,0.,c.y/dist)*(16.+46.*h.x)+vec3(h.y-.5,0.,h.z-.5)*16.;vel.y=16.+34.*h.y;
-            transformed=aB+vel*age-vec3(0.,24.*age*age,0.)+q*(1.-smoothstep(1.1,2.1,age));}` : ''}
+            transformed=aB+vel*age-vec3(0.,24.*age*age,0.)+q*(1.-smoothstep(1.1,2.1,age));transformed=mix(aB+vel*age-vec3(0.,24.*age*age,0.),transformed,smoothstep(40.,170.,length((modelViewMatrix*vec4(transformed,1.)).xyz)));}` : ''}
         }`);
     };
     mat.customProgramCacheKey = () => trees ? 'wave-trees' : 'wave-land';
@@ -138,14 +138,19 @@ window.METEOR_WORLD = (function () {
       vec3 col=mix(vec3(.030,.014,.13),vec3(.030,.10,.42),smoothstep(.35,.65,n2));
       col=mix(col,vec3(.10,.42,.62),smoothstep(.62,.95,v)*.7);
       return col*v*amt;}`;
-  // paleta ognia prosto z logo: biały, blady cyjan, cyjan, błękit, indygo
-  const FIRE = `
+  // palety: niebieska prosto z logo, złota dla Golden Hour, różowa dla Wojen Magazynów
+  const PAL = {
+    blue: { fire: ['1.5,1.65,1.75', '.42,1.15,1.35', '.015,.72,1.10', '.030,.19,.88', '.022,.022,.24'], tint: '.02,.35,.55', rock: ['#a986d3', '#8d6bbb', '#6f4c9e', '#4c3279'], gray: ['#8c8cae', '#6b6b8c', '#4d486b', '#37314f'] },
+    gold: { fire: ['1.75,1.6,1.15', '1.5,1.08,.30', '1.15,.58,.035', '.78,.24,.012', '.20,.055,.012'], tint: '.60,.32,.03', rock: ['#ffdf6b', '#efb52f', '#c4831c', '#8a5414'], gray: ['#a07a4c', '#7c5836', '#573b27', '#3d291d'] },
+    pink: { fire: ['1.75,1.45,1.7', '1.45,.50,1.12', '1.12,.09,.62', '.52,.03,.56', '.12,.014,.22'], tint: '.60,.05,.40', rock: ['#ff9bdb', '#e95bb6', '#b23489', '#741f62'], gray: ['#94809f', '#715c84', '#513f66', '#3a2b4c'] }
+  };
+  const fireOf = (pal) => { const f = PAL[pal].fire; return `
     vec3 fire(float h){
-      if(h<.24)return vec3(1.5,1.65,1.75);
-      if(h<.42)return vec3(.42,1.15,1.35);
-      if(h<.62)return vec3(.015,.72,1.10);
-      if(h<.84)return vec3(.030,.19,.88);
-      return vec3(.022,.022,.24);}`;
+      if(h<.24)return vec3(${f[0]});
+      if(h<.42)return vec3(${f[1]});
+      if(h<.62)return vec3(${f[2]});
+      if(h<.84)return vec3(${f[3]});
+      return vec3(${f[4]});}`; };
 
   function skyDome(frag, uniforms) {
     const m = new T.Mesh(new T.SphereGeometry(9000, 32, 16), new T.ShaderMaterial({
@@ -177,10 +182,10 @@ window.METEOR_WORLD = (function () {
   }
 
   /* ---------- meteor ---------- */
-  function makeMeteor(low) {
+  function makeMeteor(low, pal) {
+    const FIRE = fireOf(pal), { rock: purple, gray, tint } = PAL[pal];
     const group = new T.Group(), S = 1.15, R = 9;
     const holes = [[0.5, 0.5, 0.75, 3.4], [-0.8, 0.1, 0.5, 2.8], [0.1, -0.8, 0.55, 3.2], [0.85, -0.25, -0.2, 3], [-0.3, 0.75, -0.5, 3], [-0.55, -0.5, -0.6, 3.2]];
-    const purple = ['#a986d3', '#8d6bbb', '#6f4c9e', '#4c3279'], gray = ['#8c8cae', '#6b6b8c', '#4d486b', '#37314f'];
     const rock = new T.Mesh(solidFrom(R, (x, y, z) => {
       const d = Math.hypot(x, y, z); if (d > R) return 0;
       let r = 7 + noise(x * 0.32 + 9, y * 0.32, z * 0.32) * 2.6, dent = 0;
@@ -220,7 +225,7 @@ window.METEOR_WORLD = (function () {
         float l=fract(aS.x+uT*mix(.7,1.5,aS.y)),a=aS.z*6.283,t=uT*(5.+aS.w*9.);
         vec3 p=vec3(cos(a),sin(a),0.)*(8.+l*(5.+15.*aS.w))+vec3(0.,0.,-3.+110.*l*l);
         vec3 v=position,n=normal;mat2 m=mat2(cos(t),sin(t),-sin(t),cos(t));v.xy=m*v.xy;v.yz=m*v.yz;n.xy=m*n.xy;n.yz=m*n.yz;
-        vC=aC*(.55+.9*max(n.y,0.)+.3*abs(n.x))+vec3(.02,.35,.55)*max(n.z,0.);
+        vC=aC*(.55+.9*max(n.y,0.)+.3*abs(n.x))+vec3(${tint})*max(n.z,0.);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p+v*mix(.7,2.9,aS.w*aS.w)*smoothstep(0.,.08,l)*(1.-smoothstep(.6,1.,l)),1.);
       }`, u));
     return { group, rock, flame, u };
@@ -289,11 +294,11 @@ window.METEOR_WORLD = (function () {
   }
   // pył rozstawiony wzdłuż toru lotu, daje wrażenie prędkości
   function makeDust(from, dir, len, low) {
-    const n = low ? 500 : 1000, m = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial(), n);
+    const n = low ? 900 : 1900, m = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial(), n);
     const q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), dir), a = new T.Vector3(1, 0, 0).applyQuaternion(q), b = new T.Vector3(0, 1, 0).applyQuaternion(q);
     const M = new T.Matrix4(), p = new T.Vector3(), s = new T.Vector3(), cols = ['#8fdcff', '#4b7bff', '#9a7ac2', '#ffffff'];
     for (let i = 0; i < n; i++) {
-      const an = rnd() * 6.283, r = 70 + Math.pow(rnd(), 1.6) * 330, w = 0.35 + rnd() * 0.75;
+      const an = rnd() * 6.283, r = rnd() < 0.3 ? 62 + rnd() * 55 : 270 + Math.pow(rnd(), 1.4) * 420, w = (0.35 + rnd() * 0.75) * (r < 200 ? 0.45 : 1);
       p.copy(from).addScaledVector(dir, rnd() * len).addScaledVector(a, Math.cos(an) * r).addScaledVector(b, Math.sin(an) * r);
       M.compose(p, q, s.set(w, w, 7 + rnd() * 30)); m.setMatrixAt(i, M);
       m.setColorAt(i, new T.Color(cols[Math.floor(rnd() * 4)]).multiplyScalar(0.25 + rnd() * 0.5));
@@ -386,7 +391,7 @@ window.METEOR_WORLD = (function () {
     const hot = [];
     for (let i = 0; i < 700 && hot.length < 150; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * (RC + 3), x = Math.round(Math.cos(a) * r), z = Math.round(Math.sin(a) * r); if (rnd() < 1.1 - r / (RC + 6)) hot.push([x, H2(x, z), z, r]); }
     const glow = new T.InstancedMesh(new T.BoxGeometry(1.04, 1.04, 1.04), new T.MeshBasicMaterial(), hot.length), M = new T.Matrix4();
-    hot.forEach((p, i) => { M.makeTranslation(p[0] + 0.5, p[1] + 0.52, p[2] + 0.5); glow.setMatrixAt(i, M); glow.setColorAt(i, new T.Color(p[3] < 6 ? '#a4eff7' : p[3] < 12 ? '#1cd3f3' : '#2f72e1')); });
+    hot.forEach((p, i) => { M.makeTranslation(p[0] + 0.5, p[1] + 0.52, p[2] + 0.5); glow.setMatrixAt(i, M); glow.setColorAt(i, new T.Color((p[0] < 0 ? ['#ffeaa0', '#ffbf2e', '#e87a16'] : ['#ffd0ee', '#ff6cc6', '#c62b9c'])[p[3] < 6 ? 0 : p[3] < 12 ? 1 : 2])); });
     glow.scale.setScalar(B); scene.add(glow);
 
     // światło
@@ -394,7 +399,7 @@ window.METEOR_WORLD = (function () {
     const sun = new T.DirectionalLight('#ffc48c', 4.6); sun.position.copy(sunDir).multiplyScalar(900); sun.castShadow = true;
     sun.shadow.mapSize.setScalar(low ? 1024 : 2048); const sc = sun.shadow.camera; sc.left = -520; sc.right = 520; sc.top = 380; sc.bottom = -380; sc.near = 100; sc.far = 1800; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 1.2;
     sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true;
-    const hemi = new T.HemisphereLight('#8ea6ff', '#4a3c52', 1.7), blast = new T.PointLight('#4fc8ff', 0, 0, 2);
+    const hemi = new T.HemisphereLight('#8ea6ff', '#4a3c52', 1.7), blast = new T.PointLight('#ffb288', 0, 0, 2);
     scene.add(sun, hemi, blast);
     scene.fog = new T.Fog('#c79a9a', 380, 2600);
 
@@ -418,7 +423,7 @@ window.METEOR_WORLD = (function () {
             float h=.15+.26*vn(vec3(col*7.+k*13.,uT*.22,k*5.));
             float y=(ee-b)/h;
             if(y>0.&&y<1.){float a=pow(1.-y,2.)*(.35+.65*vn(vec3(col*26.+k*9.,uT*.55,3.)))*smoothstep(2.5,1.2,abs(az));
-              n+=mix(vec3(.02,.72,.80),vec3(.16,.09,.75),smoothstep(0.,.7,y))*a*(.85-.2*k)*side;}}
+              {float m=smoothstep(-.30,.30,az+.07);n+=mix(mix(vec3(.95,.50,.05),vec3(.95,.08,.52),m),mix(vec3(.42,.10,.10),vec3(.26,.05,.62),m),smoothstep(0.,.7,y))*a*(.85-.2*k)*side;}}}
           c=mix(day,n,uNight);
         }
         gl_FragColor=vec4(c,1.);}`, su);
@@ -435,7 +440,7 @@ window.METEOR_WORLD = (function () {
           float f=.06+.94*pow(1.-max(dot(N,V),0.),4.);
           vec3 c=mix(vec3(.010,.085,.24),mix(uSky,uFog,.45),f*.8)*(.86+.28*w*fine);
           vec3 R=reflect(-V,N);c+=vec3(1.4,.7,.3)*pow(max(dot(R,uSun),0.),90.)*uSunC;
-          vec3 L=uGP-vP;float l=length(L);c+=vec3(.05,.50,.80)*uGlow*(pow(max(dot(R,L/l),0.),14.)*.9+.12)/(1.+l*l*.00002);
+          vec3 L=uGP-vP;float l=length(L);c+=vec3(.80,.34,.24)*uGlow*(pow(max(dot(R,L/l),0.),14.)*.9+.12)/(1.+l*l*.00002);
           gl_FragColor=vec4(mix(c,uFog,smoothstep(uRange.x,uRange.y,D)),1.);}`
     })); water.position.y = 0.7 * B; scene.add(water);
 
@@ -452,10 +457,12 @@ window.METEOR_WORLD = (function () {
   }
 
   /* ---------- wybuch ---------- */
-  function makeBlast(low) {
+  function makeBlast(low, pal) {
+    const tint = PAL[pal].tint; // wybuch w dwóch kolorach: złoty po lewej, różowy po prawej
+    const FIRE = fireOf('gold').replace('vec3 fire(', 'vec3 fireG(') + fireOf('pink').replace('vec3 fire(', 'vec3 fireP(') + 'vec3 fire(float h){return aD.x*.9+aD.z*.45<0.?fireG(h):fireP(h);}';
     const group = new T.Group(), k = low ? 0.5 : 1, BOMBS = low ? 26 : 48, TAIL = 12;
-    const counts = [900, 560, 1500, 220, 0, 240].map((n) => Math.round(n * k)); counts[4] = BOMBS * TAIL;
-    const n = counts.reduce((a, b) => a + b), S = new Float32Array(n * 4), D = new Float32Array(n * 4), C = new Float32Array(n * 3), cols = ['#5d3f86', '#7e5ea8', '#3e3a56', '#755538', '#569a3a', '#74747c'];
+    const counts = [1500, 700, 1700, 220, 0, 320].map((n) => Math.round(n * k)); counts[4] = BOMBS * TAIL;
+    const n = counts.reduce((a, b) => a + b), S = new Float32Array(n * 4), D = new Float32Array(n * 4), C = new Float32Array(n * 3), cols = ['#8a5a2c', '#d2921f', '#573b27', '#755538', '#569a3a', '#74747c'];
     let i = 0, dir = null, sp = 0;
     counts.forEach((cnt, kind) => { for (let j = 0; j < cnt; j++, i++) {
       if (kind !== 4 || j % TAIL === 0) { const a = rnd() * 6.283, y = kind === 1 || kind === 4 ? 0.3 + rnd() * 0.7 : rnd(), r = Math.sqrt(1 - y * y); dir = [Math.cos(a) * r, y, Math.sin(a) * r]; sp = rnd(); }
@@ -472,14 +479,14 @@ window.METEOR_WORLD = (function () {
         if(K<.5){                         // pierwszy błysk: wystrzał we wszystkie strony
           float R=mix(30.,300.,pow(aS.w,1.6));
           p=d*R*(1.-exp(-t*5.5));p.y+=t*30.*aS.x-t*t*26.;
-          s=mix(5.,17.,aS.z*aS.z)*smoothstep(0.,.04,t)*max(0.,1.-t/(.55+1.1*aS.y));
+          s=mix(3.,10.5,aS.z*aS.z)*smoothstep(0.,.04,t)*max(0.,1.-t/(.55+1.1*aS.y));
           vC=fire(t*.62+aS.w*.30+(aS.x-.5)*.3)*shade*1.15;
         }else if(K<1.5){                  // klocki ziemi i skały
           vec3 vel=d*(130.+300.*aS.x);vel.y*=1.25;p=vel*t;p.y-=72.*t*t;
-          s=(p.y<-14.)?0.:mix(2.5,8.,aS.y*aS.y);
-          vC=aC*(.35+.65*max(nn.y,0.))*mix(.35,1.7,uDay)+vec3(.02,.24,.42)*exp(-t*1.4);
+          s=(p.y<-14.)?0.:mix(1.8,6.,aS.y*aS.y);
+          vC=aC*(.35+.65*max(nn.y,0.))*mix(.35,1.7,uDay)+vec3(${tint})*.75*exp(-t*1.4);
         }else if(K<2.5){                  // uderzenie: korona wyrzuconej skały i kurz pędzący po ziemi
-          float ph=atan(d.z,d.x);vec2 o=vec2(cos(ph),sin(ph));vec3 rock=(aS.x>.45?mix(vec3(.050,.034,.024),vec3(.17,.105,.060),aS.y):mix(vec3(.022,.018,.045),vec3(.085,.060,.150),aS.y))*mix(.6,1.5,uDay);float heat;
+          float ph=atan(d.z,d.x);vec2 o=vec2(cos(ph),sin(ph));vec3 rock=(aS.x>.45?mix(vec3(.050,.034,.024),vec3(.17,.105,.060),aS.y):mix(vec3(.040,.026,.016),vec3(.150,.085,.030),aS.y))*mix(.6,1.5,uDay);float heat;
           if(aS.w<.5){                    // korona: ziemia tryska skosem na boki i opada
             float q=aS.w*2.,sp=mix(75.,215.,aS.x),jag=.75+.35*sin(ph*7.)+.2*sin(ph*13.+1.);vec2 g=o*(16.+sp*t);
             p=vec3(g.x,(sp*1.05*jag+40.*q)*t-88.*t*t,g.y);s=mix(4.,14.,aS.z*aS.z*aS.z)*smoothstep(0.,.06,t)*(1.-smoothstep(1.5,2.6,t));if(p.y<-12.)s=0.;
@@ -495,14 +502,14 @@ window.METEOR_WORLD = (function () {
           s=mix(1.1,2.5,aS.z)*sin(3.1416*c)*smoothstep(1.6,3.,t);vC=fire(.36+c*.5);
         }else if(K<4.5){                  // płonące bomby ze smugami
           float j=aS.y,tt=max(t-j*.26,0.);vec3 vel=d*(170.+260.*aS.x);vel.y*=1.2;p=vel*tt;p.y-=64.*tt*tt;p+=(vec3(aS.z,aS.w,aS.z*aS.w)-.4)*j*13.;
-          s=(p.y<-12.||tt<=0.)?0.:mix(11.,2.2,j)*(1.-smoothstep(1.5,2.7,t));
+          s=(p.y<-12.||tt<=0.)?0.:mix(8.,1.8,j)*(1.-smoothstep(1.5,2.7,t));
           vC=fire(j*.74+t*.10)*(.8+.2*nn.y);
         }else{                            // wybuchy wtórne
           float id=floor(aS.x*4.),q=t-(.28+.3*id),a=id*2.3+.6;
           p=vec3(cos(a),.12,sin(a))*(70.+id*24.);
-          if(q>0.){p+=d*mix(14.,92.,aS.w)*(1.-exp(-q*6.));p.y+=q*24.;s=mix(5.,15.,aS.z)*max(0.,1.-q/(.45+.7*aS.y));vC=fire(q*.75+aS.w*.3)*shade*1.1;}
+          if(q>0.){p+=d*mix(14.,92.,aS.w)*(1.-exp(-q*6.));p.y+=q*24.;s=mix(3.,10.,aS.z)*max(0.,1.-q/(.45+.7*aS.y));vC=fire(q*.75+aS.w*.3)*shade*1.1;}
         }
-        if(uA<0.)s=0.;
+        if(uA<0.)s=0.;s*=smoothstep(40.,190.,length((modelViewMatrix*vec4(p,1.)).xyz)); // nic nie zasłania kamery
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p+v*s,1.);
       }`, u);
     group.add(cubes);
@@ -511,12 +518,12 @@ window.METEOR_WORLD = (function () {
     const ring = new T.Mesh(new T.PlaneGeometry(1500, 1500).rotateX(-Math.PI / 2), new T.ShaderMaterial(Object.assign({ uniforms: u, side: T.DoubleSide,
       vertexShader: 'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: `varying vec2 vP;uniform float uA;void main(){float r=length((floor(vP/4.)+.5)*4.),R=${WAVE.R}.*(1.-exp(-uA*${WAVE.K}));
-        float w=16.+uA*40.,k=smoothstep(R-w*2.4,R,r)*step(r,R)*(1.-smoothstep(.55,1.5,uA));gl_FragColor=vec4(mix(vec3(.02,.24,.9),vec3(.6,1.3,1.5),k)*k*1.3,1.);}` }, add)));
+        float w=16.+uA*40.,k=smoothstep(R-w*2.4,R,r)*step(r,R)*(1.-smoothstep(.55,1.5,uA));gl_FragColor=vec4(mix(vec3(.9,.34,.03),vec3(1.5,1.2,.6),k)*k*1.3,1.);}` }, add)));
     ring.position.y = 9; group.add(ring);
     // kopuła fali uderzeniowej w powietrzu
     const dome = new T.Mesh(new T.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), new T.ShaderMaterial(Object.assign({ uniforms: u, side: T.DoubleSide,
       vertexShader: 'varying vec3 vN,vV;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
-      fragmentShader: 'varying vec3 vN,vV;uniform float uA;void main(){float k=pow(1.-abs(dot(normalize(vN),vV)),3.)*(1.-smoothstep(.15,.85,uA));gl_FragColor=vec4(vec3(.09,.36,.70)*k,1.);}' }, add)));
+      fragmentShader: 'varying vec3 vN,vV;uniform float uA;void main(){float k=pow(1.-abs(dot(normalize(vN),vV)),3.)*(1.-smoothstep(.15,.85,uA));gl_FragColor=vec4(vec3(.62,.38,.10)*k,1.);}' }, add)));
     group.add(dome);
     function update(a, day) {
       u.uA.value = a; u.uDay.value = day; ring.visible = a < 1.6; dome.visible = a < 0.9; dome.scale.setScalar(Math.max(0.01, 390 * (1 - Math.exp(-a * 4))));
@@ -544,5 +551,5 @@ window.METEOR_WORLD = (function () {
     return m;
   }
 
-  return { makeMeteor, makeSpace, makeDust, makeLand, makeBlast, makeShooters, smooth, mix, clamp, BLOCK: B };
+  return { Builder, blockMat, instanced, solidFrom, rgb, rnd, hash, noise, fireOf, makeMeteor, makeSpace, makeDust, makeLand, makeBlast, makeShooters, smooth, mix, clamp, BLOCK: B };
 })();

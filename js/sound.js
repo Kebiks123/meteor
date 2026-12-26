@@ -62,23 +62,42 @@ window.METEOR_SOUND = (function () {
     }
 
     const thud = (peak, f) => { tone('sine', f, f * 0.4, peak, 0.004, 0.26); noiseHit(brown, 'lowpass', 1500, 160, 0.8, peak * 0.9, 0.004, 0.16); };
+    // instrumenty: bęben, bas, akord, wybuch, pękanie skały, wypalanie napisu
+    const kick = (p) => { tone('sine', 150, 42, p, 0.004, 0.24); noiseHit(white, 'highpass', 5000, 3000, 0.5, p * 0.12, 0.002, 0.05); };
+    const bass = (f, p) => { tone('triangle', f, f, p, 0.008, 0.34); tone('sawtooth', f, f, p * 0.22, 0.008, 0.2); };
+    const chord = (notes, p, len, w) => notes.forEach((n, i) => { tone('triangle', n, n, p, 0.01, len, (w || 0) + i * 0.012); tone('sawtooth', n, n, p * 0.18, 0.01, len * 0.5, (w || 0) + i * 0.012); });
+    const boom = (p) => { noiseHit(white, 'lowpass', 9000, 130, 0.6, 1.2 * p, 0.005, 0.9); noiseHit(brown, 'lowpass', 1000, 60, 0.7, 1.8 * p, 0.02, 1.8); tone('sine', 130, 28, 1.4 * p, 0.005, 1.6); };
+    const rocks = (n, len) => { for (let i = 0; i < n; i++) noiseHit(brown, 'bandpass', 500 + Math.random() * 2400, 220, 1.1, 0.3 + Math.random() * 0.5, 0.002, 0.1, Math.pow(Math.random(), 1.4) * len); };
+    const burn = (notes) => { // meteor przelatuje przed napisem: szum, trzask ognia i akord, gdy litery stygną
+      noiseHit(white, 'bandpass', 420, 3000, 0.7, 0.75, 0.62, 0.7); tone('sawtooth', 62, 150, 0.2, 0.5, 0.7); for (let i = 0; i < 22; i++) noiseHit(white, 'highpass', 2500 + Math.random() * 3000, 1500, 0.8, 0.10 + Math.random() * 0.16, 0.001, 0.05, 0.2 + i * 0.045);
+      tone('sine', 110, 36, 0.8, 0.01, 0.9, 0.62); chord(notes, 0.16, 2.2, 0.72); };
+    const blow = () => { noiseHit(white, 'bandpass', 3600, 420, 0.7, 0.6, 0.1, 0.9); tone('sine', 90, 34, 0.6, 0.02, 0.8); };
     const cues = [
       [CUT.whip, () => { noiseHit(white, 'bandpass', 260, 1400, 0.8, 0.34, 0.75, 0.7); tone('sine', 80, 34, 0.45, 0.3, 1.4); }],
-      [CUT.pass - 0.6, () => { noiseHit(white, 'bandpass', 1900, 300, 0.8, 0.8, 0.5, 1.0); tone('sawtooth', 110, 44, 0.18, 0.45, 0.9); }],                 // meteor dolatuje
-      [CUT.orbit, () => noiseHit(white, 'bandpass', 260, 1500, 0.8, 0.42, 0.7, 0.7)],
-      [CUT.rush, () => { noiseHit(white, 'bandpass', 500, 4200, 0.7, 0.7, 0.05, 1.0); tone('sine', 120, 30, 1.0, 0.01, 1.2); tone('sawtooth', 55, 170, 0.16, 0.3, 1.5); }], // szarpnięcie
+      [CUT.pass - 0.6, () => { noiseHit(white, 'bandpass', 1900, 300, 0.8, 0.8, 0.5, 1.0); tone('sawtooth', 110, 44, 0.18, 0.45, 0.9); }], // meteor dolatuje
+      [CUT.split - 0.85, () => { tone('sawtooth', 90, 420, 0.16, 0.8, 0.06); rocks(9, 0.8); }],
+      [CUT.split, () => { boom(0.85); rocks(14, 0.6); }], // pęknięcie
+      [CUT.gold, () => burn([261.6, 349.2, 440, 523.3])], [CUT.goldOut, blow], [CUT.pink, () => burn([293.7, 349.2, 440, 587.3])], [CUT.pinkOut, blow],
+      [CUT.smash - 0.8, () => { noiseHit(white, 'bandpass', 300, 2600, 0.8, 0.5, 0.75, 0.06); tone('sawtooth', 70, 240, 0.18, 0.75, 0.06); }],
+      [CUT.smash, () => { boom(1.15); rocks(34, 1.5); chord([174.6, 220, 261.6, 349.2, 523.3], 0.15, 2.0, 0.3); }], // asteroida
+      [CUT.rush, () => { noiseHit(white, 'bandpass', 500, 4200, 0.7, 0.7, 0.05, 1.0); tone('sine', 120, 30, 1.0, 0.01, 1.2); tone('sawtooth', 55, 170, 0.16, 0.3, 1.5); }],
       [CUT.entry - 0.08, () => { noiseHit(white, 'lowpass', 8000, 400, 0.5, 0.7, 0.08, 1.2); tone('sine', 120, 30, 0.95, 0.02, 1.2); }],
       [CUT.impact - 1.88, () => noiseHit(white, 'bandpass', 1600, 420, 0.7, 0.45, 0.1, 0.4)], [CUT.impact - 1.42, () => noiseHit(white, 'bandpass', 1900, 420, 0.7, 0.45, 0.1, 0.4)], // chmury
       [CUT.impact, () => {
-        noiseHit(white, 'lowpass', 10000, 120, 0.6, 1.5, 0.005, 1.3); noiseHit(brown, 'lowpass', 1100, 60, 0.7, 2.6, 0.03, 4.2);
-        tone('sine', 140, 26, 1.6, 0.006, 3.0); tone('triangle', 62, 24, 0.8, 0.02, 2.2, 0.05);
-        for (let i = 0; i < 4; i++) { const w = 0.28 + i * 0.3; noiseHit(white, 'lowpass', 4500, 150, 0.7, 0.75 - i * 0.1, 0.006, 0.6, w); tone('sine', 100 - i * 9, 30, 0.8 - i * 0.12, 0.008, 0.7, w); } // wybuchy wtórne
-        for (let i = 0; i < 40; i++) { const w = 0.5 + Math.pow(Math.random(), 1.2) * 2.6; noiseHit(brown, 'lowpass', 500 + Math.random() * 1700, 120, 1, 0.2 + Math.random() * 0.5, 0.004, 0.08 + Math.random() * 0.2, w); } // klocki i drzewa
+        noiseHit(white, 'lowpass', 10000, 120, 0.6, 1.5, 0.005, 1.3); noiseHit(brown, 'lowpass', 1100, 60, 0.7, 2.6, 0.03, 3.2);
+        tone('sine', 140, 26, 1.6, 0.006, 2.4); tone('triangle', 62, 24, 0.8, 0.02, 2.0, 0.05);
+        for (let i = 0; i < 4; i++) { const w = 0.28 + i * 0.3; noiseHit(white, 'lowpass', 4500, 150, 0.7, 0.6 - i * 0.1, 0.006, 0.6, w); tone('sine', 100 - i * 9, 30, 0.7 - i * 0.12, 0.008, 0.7, w); }
+        rocks(30, 2.4);
       }],
-      [CUT.impact + 0.3, () => noiseHit(white, 'bandpass', 1800, 160, 0.6, 1.0, 0.07, 0.9)],                                                               // fala dolatuje do kamery
+      [CUT.impact + 0.3, () => noiseHit(white, 'bandpass', 1800, 160, 0.6, 1.0, 0.07, 0.9)], // fala dolatuje do kamery
       [CUT.title, () => noiseHit(white, 'bandpass', 3200, 500, 0.8, 0.55, beats.land * 0.85, 0.35)], [CUT.title + beats.land, () => { thud(1.0, 120); noiseHit(white, 'highpass', 2500, 1200, 0.5, 0.16, 0.004, 0.5); }],
-      [CUT.title + beats.ignite, () => { noiseHit(white, 'bandpass', 700, 3800, 0.9, 0.22, 0.03, 0.6); [349.2, 523.3, 659.3, 1046.5].forEach((n, i) => tone('triangle', n, n, 0.15 - i * 0.02, 0.012, 2.8, i * 0.05)); }]
+      [CUT.title + beats.events, () => { chord([349.2, 523.3, 659.3], 0.12, 1.6, 0.18); chord([440, 587.3, 880], 0.12, 2.4, 0.36); }]
     ];
+    // rytm niesie cały lot przez kosmos, od pierwszego napisu do wejścia w atmosferę
+    for (let t = CUT.gold + 0.7, i = 0; t < CUT.entry - 0.3; t += 0.5, i++) {
+      if (Math.abs(t - CUT.smash) < 0.45) continue; const n = [87.3, 87.3, 73.4, 65.4][(i >> 2) % 4];
+      cues.push([t, () => { kick(0.55); bass(n, 0.38); }], [t + 0.25, () => { bass(n * 2, 0.18); noiseHit(white, 'highpass', 7000, 6000, 0.6, 0.12, 0.002, 0.05); }]);
+    }
     beats.letters.forEach((b, i) => cues.push([CUT.title + b, () => thud(0.42, 190 + (i % 3) * 24)])); // litery lądują
     cues.sort((a, b) => a[0] - b[0]);
 
@@ -95,7 +114,7 @@ window.METEOR_SOUND = (function () {
 
       const I = CUT.impact, fly = smooth(CUT.whip + 0.4, CUT.pass, t) * (1 - smooth(CUT.entry - 0.05, CUT.entry + 0.1, t)), rush = smooth(CUT.rush, CUT.entry, t);
       const dive = smooth(CUT.entry, CUT.entry + 0.3, t) * (t < CUT.ground ? 1 : 0), fall = t >= CUT.ground && t < I ? (t - CUT.ground) / (I - CUT.ground) : -1;
-      const near = fly * (0.5 + 0.5 * bump(t, CUT.pass, 0.35) + 0.55 * rush), after = t > I ? 1 : 0, calm = smooth(I + 1.5, CUT.title, t), idle = mix(1, 0.4, smooth(CUT.end + 8, CUT.end + 18, t));
+      const near = fly * (0.5 + 0.5 * bump(t, CUT.pass, 0.35) + 0.55 * rush), after = t > I ? 1 : 0, calm = smooth(CUT.title, CUT.title + 1.5, t), idle = mix(1, 0.4, smooth(CUT.end + 8, CUT.end + 18, t));
       beds.gain.setTargetAtTime(t > I - 0.17 && t < I ? 0 : 0.75, ctx.currentTime, 0.025); // wstrzymanie oddechu przed hukiem
       set(rumble.g, 0.95 * near + 0.95 * dive + (fall >= 0 ? 0.15 + 0.45 * fall : 0) + after * 0.5 * Math.exp(-(t - I) * 0.7));
       set(rumble.f, 130 + 170 * near + 260 * dive + (fall >= 0 ? 200 * fall : 0));
@@ -106,7 +125,7 @@ window.METEOR_SOUND = (function () {
       set(motorG.gain, 0.17 * near + 0.2 * dive + (fall >= 0 ? 0.05 + 0.12 * fall : 0)); set(motorF.frequency, 180 + 260 * near + 900 * rush * fly + 320 * dive);
       motor.forEach((o) => set(o.frequency, 44 + 46 * rush * fly + 18 * dive));
       set(padSpace, 0.21 * smooth(0.1, 1.2, t) * (1 - 0.55 * smooth(CUT.whip, CUT.whip + 1.5, t)) * (1 - smooth(CUT.entry - 1, CUT.entry, t)));
-      set(padNight, 0.23 * smooth(CUT.tilt - 0.6, CUT.title + 1.5, t) * idle);
+      set(padNight, 0.23 * smooth(CUT.impact + 1.6, CUT.title + 1.5, t) * idle);
     }
     return { update };
   }

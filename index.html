@@ -1,12 +1,10 @@
-<!--
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Już niedługo</title>
-<meta name="description" content="Strona internetowa startuje wkrótce.">
+<title>MeteorSMP: Golden Hour i Wojny Magazynów</title>
+<meta name="description" content="27 grudnia na MeteorSMP: Golden Hour 17:00–18:00 i Wojny Magazynów o 19:30. IP: meteorsmp.icsv.pl">
 <meta name="theme-color" content="#05061a">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="stylesheet" href="css/style.css">
@@ -17,19 +15,36 @@
 <div class="bar bottom"></div>
 <canvas id="pixels" aria-hidden="true"></canvas>
 <p class="start">Kliknij, aby rozpocząć</p>
+<p class="cap" id="cap" aria-hidden="true"><b></b><span></span></p>
 <main>
   <div id="logo" role="img" aria-label="Logo: meteor z niebieskim ogniem"><noscript><img class="fallback" src="assets/logo.png" alt=""></noscript></div>
-  <h1><span class="sr">Już niedługo</span><span id="title" style="display:block" aria-hidden="true"></span></h1>
-  <p class="note">Strona internetowa startuje wkrótce.</p>
+  <h1><span class="sr">MeteorSMP</span><span id="title" aria-hidden="true"></span></h1>
+  <p class="when" id="when">27 grudnia</p>
+  <div class="events">
+    <section class="event" id="golden">
+      <h2>Golden Hour</h2>
+      <p class="time">17:00–18:00</p>
+      <p class="text">Ceny sprzedaży w sklepie ×2 przez całą godzinę.</p>
+      <p class="left"><span class="label"></span> <span class="clock"></span></p>
+    </section>
+    <section class="event" id="wars">
+      <h2>Wojny Magazynów</h2>
+      <p class="time">19:30</p>
+      <p class="text">Licytujemy tajemnicze magazyny. Przygotuj pieniądze!</p>
+      <p class="left"><span class="label"></span> <span class="clock"></span></p>
+    </section>
+  </div>
+  <p class="ip">IP: <strong>meteorsmp.icsv.pl</strong></p>
 </main>
-<noscript><style>.note{opacity:1}.sr{position:static;width:auto;height:auto;clip-path:none;font-size:44px}</style></noscript>
+<noscript><style>main>*,.event{opacity:1!important;transform:none!important}.sr{position:static;width:auto;height:auto;clip-path:none;font-size:44px}.left{display:none}</style></noscript>
 
 <script src="vendor/three.min.js"></script>
 <script src="js/data.js"></script>
+<script src="js/events.js"></script>
 <script src="js/world.js"></script>
+<script src="js/acts.js"></script>
 <script src="js/title.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
--->
